@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Kunlik Mahsulot Hisoboti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght=500;600;700&family=Inter:wght=400;500;600&family=JetBrains+Mono:wght=400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink: #0f2733;
+    --ink-dim: #5b7784;
+    --paper: #f4f8fa;
+    --surface: #ffffff;
+    --line: #dbe6ea;
+    --blue: #17a9e1;
+    --blue-deep: #0f87b8;
+    --blue-pale: #e4f6fd;
+    --green: #2bb673;
+    --amber: #e2a336;
+    --red: #c0492f;
+    --red-pale: #fdeeea;
+    --shadow: 0 10px 26px rgba(15,39,51,0.08);
+    --radius: 14px;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  body{
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  h1,h2,h3,.display{ font-family:'Space Grotesk', sans-serif; letter-spacing:-0.01em; }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+
+  header{
+    max-width: 100%;
+    width: 100%;
+    margin: 0 auto;
+    padding: 20px 24px 8px;
+  }
+
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--blue-deep);
+    display:flex; align-items:center; gap:8px;
+  }
+
+  .eyebrow .dot{
+    width:6px; height:6px; border-radius:50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+  header h1{ font-size: clamp(22px, 3.5vw, 32px); margin-top:4px; font-weight:700; }
+  header p{ color: var(--ink-dim); margin-top:4px; font-size:13.5px; max-width:800px; line-height:1.5; }
+
+  main{ width: 100%; padding: 0 24px 24px; display:grid; gap:16px; flex: 1; }
+
+  .card{
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .nav-card{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .day-display{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+  }
+
+  .day-display .lbl{
+    font-size:10.5px;
+    color: var(--ink-dim);
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+  }
+
+  .day-display .val{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size: clamp(18px, 2.5vw, 24px);
+    color: var(--blue-deep);
+  }
+
+  .nav-btns{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+
+  button{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    font-size:13.5px;
+    border:none;
+    border-radius:9px;
+    padding:10px 14px;
+    cursor:pointer;
+    transition: transform 0.1s, filter 0.15s, background 0.15s;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  button:active{ transform: scale(0.97); }
+
+  .btn-primary{ background: linear-gradient(180deg,#3dc2f0,var(--blue)); color:#04222c; }
+  .btn-primary:hover{ filter:brightness(1.06); }
+
+  .btn-ghost{ background: var(--blue-pale); color: var(--blue-deep); }
+  .btn-ghost:hover{ background:#d3eef9; }
+
+  .btn-outline{ background: transparent; border:1px solid var(--line); color: var(--ink-dim); }
+  .btn-outline:hover{ border-color: var(--blue); color: var(--blue-deep); }
+
+  .icon-btn{ padding: 10px 12px; font-size:15px; }
+
+  input[type="date"]{
+    font-family:'Inter',sans-serif;
+    border:1px solid var(--line);
+    border-radius:9px;
+    padding:9px 10px;
+    font-size:13.5px;
+    color: var(--ink);
+    background: var(--paper);
+    outline: none;
+    text-align: center;
+  }
+
+  .table-wrap{
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    position: relative;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table{
+    border-collapse: separate; 
+    border-spacing: 0;
+    width: 100%;
+    table-layout: auto;
+  }
+
+  thead th{
+    background: var(--surface);
+    color: var(--ink);
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    font-size: 13px;
+    padding: 12px 14px;
+    border-bottom: 2px solid var(--line);
+    border-right: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    white-space: nowrap;
+    text-align:center;
+    min-width: 110px;
+  }
+
+  thead th.date-col{
+    background: #00a2e8;
+    color: #ffffff;
+    position: sticky;
+    left: 0;
+    z-index: 30; 
+    font-size: 14px;
+    min-width: 160px;
+    border-right: 2px solid #0089c4;
+  }
+
+  tbody td{
+    border-bottom: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    padding: 0;
+    text-align:center;
+    background: #ffffff;
+  }
+
+  tbody td.date-col{
+    background: #00a2e8 !important;
+    position: sticky;
+    left: 0;
+    z-index: 20;
+    min-width: 160px;
+    border-right: 2px solid #0089c4;
+  }
+
+  .cell-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    gap: 4px;
+    min-height: 75px;
+  }
+
+  .cell-wrapper-name {
+    display: inline-grid;
+    align-items: center;
+    width: 100%;
+    min-height: 75px;
+  }
+  .cell-wrapper-name span, .cell-wrapper-name input { grid-area: 1 / 1 / 2 / 2; }
+  .cell-wrapper-name span { visibility: hidden; white-space: pre; padding: 0 12px; font-weight: 600; }
+  .cell-wrapper-name input {
+    width: 100%; height: 100%; border: none; background: transparent;
+    color: white; font-weight: 600; font-size: 14px; padding: 0 12px; outline: none;
+  }
+  .cell-wrapper-name input::placeholder { color: rgba(255,255,255,0.7); }
+
+  .sub-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    max-width: 90px;
+  }
+  .inp-pack, .inp-piece {
+    width: 100%;
+    text-align: center;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 13px;
+    padding: 4px;
+    border-radius: 5px;
+    border: 1px solid var(--line);
+    outline: none;
+  }
+  .inp-pack { background: #ffffff; color: var(--ink); font-weight: 600; }
+  .inp-piece { background: #fffde6; color: #b77a0f; border-color: #f3e5abe3; font-weight: 600; }
+  
+  .inp-pack:focus, .inp-piece:focus {
+    background: var(--blue-pale);
+    border-color: var(--blue);
+  }
+
+  tfoot td{
+    background: #eef7fb;
+    border-right: 1px solid var(--line);
+    border-top: 2px solid var(--line);
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    font-size: 12px;
+    padding: 10px 4px;
+    text-align:center;
+    color: var(--blue-deep);
+    white-space: nowrap;
+    line-height: 1.4;
+  }
+
+  tfoot td.date-col{
+    background: var(--blue-deep);
+    color:#fff;
+    position: sticky;
+    left:0;
+    font-family:'Space Grotesk',sans-serif;
+    font-size: 13px;
+    z-index: 20;
+    border-right: 2px solid #0b6991;
+  }
+
+  .table-actions{
+    display:flex;
+    justify-content: space-between;
+    align-items:center;
+    margin-top: 12px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .hint{ font-size:12.5px; color: var(--ink-dim); }
+
+  .grand-summary-card {
+    background: linear-gradient(135deg, #0f2733, #1d465c);
+    color: white;
+    padding: 24px;
+    border-radius: var(--radius);
+    text-align: center;
+    box-shadow: var(--shadow);
+    margin-top: 8px;
+  }
+  .grand-summary-card .title {
+    font-size: 14px;
+    color: var(--blue-pale);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+  }
+  .grand-summary-card .big-display {
+    margin: 14px 0;
+  }
+  .grand-summary-card .sup-d {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--green);
+    vertical-align: super;
+    margin-right: 4px;
+  }
+  .grand-summary-card .main-num {
+    font-size: clamp(38px, 6vw, 54px);
+    font-weight: 800;
+    color: #ffffff;
+    font-family: 'Space Grotesk', sans-serif;
+    line-height: 1;
+  }
+  .grand-summary-card .split-totals {
+    display: flex;
+    justify-content: space-around;
+    border-top: 1px solid rgba(255,255,255,0.15);
+    padding-top: 16px;
+    margin-top: 8px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .toast{
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+    z-index: 200;
+    display:flex; align-items:center; gap:8px;
+  }
+  .toast.show{ opacity:1; transform: translateX(-50%) translateY(0); }
+  .toast .dot{ width:7px; height:7px; border-radius:50%; background: var(--green); }
+
+  .modal-overlay{
+    position: fixed; inset:0;
+    background: rgba(15,39,51,0.5);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding: 16px;
+    z-index: 150;
+    backdrop-filter: blur(2px);
+  }
+  .modal-overlay.open{ display:flex; }
+
+  .modal{
+    background: var(--surface);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 460px;
+    max-height: 80vh;
+    display:flex;
+    flex-direction: column;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+  }
+
+  .modal-head{ padding: 16px 20px 12px; border-bottom: 1px solid var(--line); }
+  .modal-head h2{ font-size:17px; }
+  .modal-head .sub{ font-size:12px; color:var(--ink-dim); margin-top:4px; line-height: 1.4; }
+
+  .modal-body{ padding: 14px 20px; overflow-y: auto; display:flex; flex-direction: column; gap: 8px; }
+
+  .product-row, .history-row{ display:flex; align-items:center; gap:8px; }
+
+  .product-row input{
+    flex:1; border:1px solid var(--line); border-radius:9px; padding: 9px 11px;
+    font-size: 14px; font-family:'Inter',sans-serif; outline:none; color: var(--ink);
+  }
+  .product-row input:focus{ border-color: var(--blue); box-shadow:0 0 0 3px var(--blue-pale); }
+
+  .remove, .delete-day-btn{
+    background: var(--red-pale); color: var(--red); border:none; border-radius:8px;
+    width:34px; height:34px; font-size:15px; cursor:pointer; flex-shrink:0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .remove:hover, .delete-day-btn:hover{ background:#f9d9d1; }
+
+  .history-row { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--paper); justify-content: space-between; }
+  .history-info { cursor: pointer; flex: 1; }
+  .history-date { font-weight: 600; font-size: 14px; color: var(--blue-deep); }
+  .history-sub { font-size: 11.5px; color: var(--ink-dim); margin-top: 2px; }
+
+  .add-product-btn{
+    margin: 4px 20px 12px; background: var(--blue-pale); color: var(--blue-deep);
+    border: 1px dashed var(--blue); border-radius: 9px; padding: 10px; font-size: 13px;
+    cursor:pointer; font-family:'Space Grotesk',sans-serif; font-weight:600;
+  }
+
+  .modal-foot{ padding: 12px 20px 16px; display:flex; gap:10px; border-top: 1px solid var(--line); }
+  .modal-foot button{ flex:1; padding: 11px; justify-content: center; }
+
+  footer{ text-align:center; color: var(--ink-dim); font-size: 11.5px; padding: 20px; font-family:'JetBrains Mono', monospace; }
+
+  /* ==========================================================================
+     YANGILANGAN VA OPTIMALLASHTIRILGAN MEDIA SO'ROVLAR (MOBIL QURILMALAR)
+     ========================================================================== */
+
+  @media (max-width: 1024px) {
+    header { padding: 16px 20px 6px; }
+    main { padding: 0 20px 20px; }
+    thead th.date-col, tbody td.date-col { min-width: 150px; }
+  }
+
+  @media (max-width: 768px) {
+    header { padding: 14px 16px 4px; }
+    main { padding: 0 16px 16px; gap: 12px; }
+    .card { padding: 12px; border-radius: 12px; }
+    
+    .nav-card { flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+    .day-display { width: 100%; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+    
+    /* Tugmalarni kichraytirish va ixcham panjara shakliga keltirish */
+    .nav-btns { 
+      width: 100%; 
+      gap: 6px; 
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+    }
+    
+    /* Sana tanlagich (Date picker) matnini o'rtaga keltirish */
+    input[type="date"]{
+      grid-column: 1 / 3;
+      width: 100%;
+      text-align: center;
+      font-size: 13px;
+      padding: 8px;
+      display: flex;
+      justify-content: center;
+      align-content: center;
+    }
+    /* iOS safari va ba'zi brauzerlarda ichki matn to'liq o'rtaga kelishi uchun */
+    input[type="date"]::-webkit-date-and-time-value {
+      text-align: center;
+    }
+
+    .nav-btns button { 
+      font-size: 12px; 
+      padding: 8px 10px; 
+      justify-content: center;
+      border-radius: 7px;
+    }
+    
+    #prevDayBtn { grid-column: 1 / 2; order: 1; }
+    #nextDayBtn { grid-column: 2 / 3; order: 2; }
+    #todayBtn { grid-column: 1 / 2; order: 3; }
+    #newDayBtn { grid-column: 2 / 3; order: 4; }
+    #archiveBtn { grid-column: 1 / 2; order: 5; }
+    #editProductsBtn { grid-column: 2 / 3; order: 6; }
+    
+    thead th { font-size: 12px; padding: 10px 8px; min-width: 95px; }
+    thead th.date-col, tbody td.date-col { min-width: 130px; font-size: 13px; }
+    .cell-wrapper-name input { font-size: 13px; padding: 0 8px; }
+    .inp-pack, .inp-piece { font-size: 12px; padding: 3px; }
+    .cell-wrapper, .cell-wrapper-name { min-height: 70px; }
+
+    .table-actions { flex-direction: column-reverse; align-items: stretch; gap: 8px; }
+    .table-actions button { width: 100%; justify-content: center; padding: 10px; font-size: 13px; }
+    .hint { text-align: center; font-size: 11.5px; }
+
+    .grand-summary-card { padding: 16px; }
+    .grand-summary-card .main-num { font-size: 32px; }
+    .grand-summary-card .sup-d { font-size: 20px; }
+    .grand-summary-card .split-totals { font-size: 13px; flex-direction: column; gap: 6px; }
+  }
+
+  @media (max-width: 430px) {
+    header h1 { font-size: 20px; }
+    header p { font-size: 12px; }
+    
+    .nav-btns button { font-size: 11.5px; padding: 7px 8px; }
+    input[type="date"] { font-size: 12px; padding: 7px; }
+
+    thead th.date-col, tbody td.date-col { min-width: 115px; }
+    .cell-wrapper-name input { padding: 0 4px; font-size: 12px; }
+    thead th { min-width: 90px; font-size: 11px; padding: 8px 4px; }
+    
+    .modal { max-height: 90vh; }
+    .modal-foot { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow"><span class="dot"></span> KUNLIK REJA · INTEGRATSION JADVAL</div>
+  <h1>Kunlik Suv Hisoboti</h1>
+  <p>Har bir mahsulot katagida yuqoridagisi <b>pachka (blok)</b>, ostidagi sariq ranglisi esa <b>donalik</b> hisoblanadi.</p>
+</header>
+
+<main>
+
+  <section class="card nav-card">
+    <div class="day-display">
+      <div class="lbl">Ko'rilayotgan kun</div>
+      <div class="val" id="dayLabel">—</div>
+    </div>
+    <div class="nav-btns">
+      <button class="btn-outline icon-btn" id="prevDayBtn" title="Oldingi kun">←</button>
+      <button class="btn-outline icon-btn" id="nextDayBtn" title="Keyingi kun">→</button>
+      <input type="date" id="datePicker">
+      <button class="btn-ghost" id="todayBtn">Bugun</button>
+      <button class="btn-primary" id="newDayBtn">+ Yangi kun</button>
+      <button class="btn-outline" id="archiveBtn">📁 Kunlar Arxivi</button>
+      <button class="btn-outline" id="editProductsBtn">Suvlar Tahriri</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="table-wrap">
+      <table id="dataTable">
+        <thead>
+          <tr id="headRow"></tr>
+        </thead>
+        <tbody id="bodyRows"></tbody>
+        <tfoot>
+          <tr id="footRow"></tr>
+        </tfoot>
+      </table>
+    </div>
+    <div class="table-actions">
+      <div class="hint">Ma'lumotlar real vaqt rejimida xotiraga avtomat saqlanadi.</div>
+      <button class="btn-ghost" id="addRowBtn">+ Yangi Ism Qo'shish</button>
+    </div>
+  </section>
+
+  <section class="grand-summary-card">
+    <div class="title">Jami Sotilgan Donalik</div>
+    <div class="big-display">
+      <span class="sup-d" id="grandDLabel">₅₂₂ D</span><br>
+      <span class="main-num" id="grandPiecesTotal">155234</span>
+    </div>
+    <div class="split-totals">
+      <div>📦 Jami Umumiy Pachka: <span id="grandPacksTotal" style="color: var(--blue); font-weight: 700;">0</span></div>
+      <div>💧 Jami Alohida Dona: <span id="grandPiecesSubTotal" style="color: var(--amber); font-weight: 700;">0</span></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>SUVIY-HISOBOT-TIZIMI · 2026</footer>
+
+<div class="toast" id="toast"><span class="dot"></span><span id="toastText">Saqlandi</span></div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Suvlar va ichimliklar ro'yxati</h2>
+      <div class="sub">Nomlarini o'zgartiring yoki yangi ustun qo'shing.</div>
+    </div>
+    <div class="modal-body" id="productList"></div>
+    <button class="add-product-btn" id="addProductBtn">+ Yangi suv turi qo'shish</button>
+    <div class="modal-foot">
+      <button class="btn-outline" id="cancelProductsBtn">Bekor qilish</button>
+      <button class="btn-primary" id="saveProductsBtn">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="archiveOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Saqlangan kunlar arxivi</h2>
+      <div class="sub">Tarixdagi istalgan kunni tanlang yoki tozalang.</div>
+    </div>
+    <div class="modal-body" id="archiveList"></div>
+    <div class="modal-foot">
+      <button class="btn-outline" id="clearAllHistoryBtn" style="color: var(--red); border-color:#f9d9d1;">Butunlay o'chirish</button>
+      <button class="btn-primary" id="closeArchiveBtn">Yopish</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const STORAGE_KEY = 'kunlik-suv-pachka-dona-data';
+  const DEFAULT_PRODUCTS = [
+    "1-L Dinay", "0,5-L Dinay", "0,33-L dinay", "1 - L Dena", 
+    "1 - L Anor Dena", "1 - L Apilsin Dena", "Dena Zavrik", "0,33 - L Dena"
+  ];
+  const DEFAULT_ROWS = 12;
+
+  let data = {
+    products: DEFAULT_PRODUCTS.map((n,i)=>({ id:'p'+i, name:n })),
+    days: {},
+    currentDay: todayKey()
+  };
+  let tempProducts = [];
+
+  const dayLabel = document.getElementById('dayLabel');
+  const datePicker = document.getElementById('datePicker');
+  const headRow = document.getElementById('headRow');
+  const bodyRows = document.getElementById('bodyRows');
+  const footRow = document.getElementById('footRow');
+  const toast = document.getElementById('toast');
+  const toastText = document.getElementById('toastText');
+  const modalOverlay = document.getElementById('modalOverlay');
+  const productList = document.getElementById('productList');
+  const archiveOverlay = document.getElementById('archiveOverlay');
+  const archiveList = document.getElementById('archiveList');
+
+  function todayKey(d){
+    const dt = d || new Date();
+    return dt.getFullYear() + '-' + pad(dt.getMonth()+1) + '-' + pad(dt.getDate());
+  }
+  function pad(n){ return n.toString().padStart(2,'0'); }
+
+  function keyToDate(key){
+    const [y,m,d] = key.split('-').map(Number);
+    return new Date(y, m-1, d);
+  }
+
+  function formatDayLabel(key){
+    const d = keyToDate(key);
+    return d.getDate() + '/' + pad(d.getMonth()+1) + '/' + d.getFullYear() + ' YIL';
+  }
+
+  function ensureDay(key){
+    if(!data.days[key]){
+      data.days[key] = { rows: Array.from({length: DEFAULT_ROWS}, ()=>({ name: '' })) };
+    }
+    return data.days[key];
+  }
+
+  function load(){
+    try{
+      const local = localStorage.getItem(STORAGE_KEY);
+      if(local){
+        const parsed = JSON.parse(local);
+        if(parsed.products && parsed.products.length) data.products = parsed.products;
+        if(parsed.days) data.days = parsed.days;
+        if(parsed.currentDay) data.currentDay = parsed.currentDay;
+      }
+    }catch(e){}
+    ensureDay(data.currentDay);
+    datePicker.value = data.currentDay;
+    renderAll();
+  }
+
+  let saveTimer = null;
+  function scheduleSave(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(save, 300);
+  }
+
+  function save(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      showToast('Saqlandi');
+    }catch(e){}
+  }
+
+  let toastTimer = null;
+  function showToast(msg){
+    toastText.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=> toast.classList.remove('show'), 1200);
+  }
+
+  function renderAll(){
+    dayLabel.textContent = formatDayLabel(data.currentDay);
+    datePicker.value = data.currentDay;
+    renderHead();
+    renderBody();
+    renderGrandTotals();
+  }
+
+  function renderHead(){
+    let html = `<th class="date-col">Isimlar ro'yhati</th>`;
+    data.products.forEach(p=>{
+      html += `<th>${escapeHtml(p.name)}</th>`;
+    });
+    headRow.innerHTML = html;
+  }
+
+  function renderBody(){
+    const day = ensureDay(data.currentDay);
+    let html = '';
+    
+    day.rows.forEach((row, rIdx)=>{
+      const nameVal = row.name || '';
+      
+      let rowHtml = `<tr>
+        <td class="date-col">
+          <div class="cell-wrapper-name">
+            <span id="ghost-${rIdx}-name">${nameVal || 'Ism...'}</span>
+            <input type="text" placeholder="Ism..." data-row="${rIdx}" data-field="name" value="${escapeHtml(nameVal)}" oninput="document.getElementById('ghost-${rIdx}-name').textContent = this.value || 'Ism...'">
+          </div>
+        </td>`;
+      
+      data.products.forEach(p => {
+        const cellData = row[p.id] || { pack: '', piece: '' };
+        const pVal = cellData.pack !== undefined ? cellData.pack : '';
+        const pcVal = cellData.piece !== undefined ? cellData.piece : '';
+        
+        rowHtml += `<td>
+          <div class="cell-wrapper">
+            <div class="sub-input-group">
+              <input type="number" class="inp-pack" min="0" placeholder="pachka" data-row="${rIdx}" data-prod="${p.id}" data-type="pack" value="${pVal}">
+              <input type="number" class="inp-piece" min="0" placeholder="dona" data-row="${rIdx}" data-prod="${p.id}" data-type="piece" value="${pcVal}">
+            </div>
+          </div>
+        </td>`;
+      });
+      
+      rowHtml += `</tr>`;
+      html += rowHtml;
+    });
+    
+    bodyRows.innerHTML = html;
+
+    bodyRows.querySelectorAll('input').forEach(inp=>{
+      inp.addEventListener('input', function(){
+        const rIdx = parseInt(this.dataset.row);
+        const day = ensureDay(data.currentDay);
+        
+        if(this.dataset.field === 'name'){
+          day.rows[rIdx].name = this.value;
+        } else {
+          const prodId = this.dataset.prod;
+          const type = this.dataset.type;
+          const v = this.value;
+          
+          if(!day.rows[rIdx][prodId]) {
+            day.rows[rIdx][prodId] = { pack: '', piece: '' };
+          }
+          
+          if(v === '') {
+            day.rows[rIdx][prodId][type] = '';
+          } else {
+            day.rows[rIdx][prodId][type] = parseFloat(v);
+          }
+          renderGrandTotals();
+        }
+        scheduleSave();
+      });
+    });
+  }
+
+  function renderGrandTotals(){
+    const day = ensureDay(data.currentDay);
+    let footHtml = `<td class="date-col">JAMI</td>`;
+    
+    let totalPacksAll = 0;
+    let totalPiecesAll = 0;
+
+    data.products.forEach(p=>{
+      let sumPacks = 0;
+      let sumPieces = 0;
+      
+      day.rows.forEach(row=>{
+        if(row[p.id]) {
+          if(row[p.id].pack && !isNaN(row[p.id].pack)) sumPacks += row[p.id].pack;
+          if(row[p.id].piece && !isNaN(row[p.id].piece)) sumPieces += row[p.id].piece;
+        }
+      });
+      
+      totalPacksAll += sumPacks;
+      totalPiecesAll += sumPieces;
+
+      footHtml += `<td>
+        <div style="font-size:11px; color:var(--ink-dim);">P: <b style="color:var(--ink); font-size:13px;">${sumPacks || '0'}</b></div>
+        <div style="font-size:11px; color:#b77a0f;">D: <b style="font-size:13px;">${sumPieces || '0'}</b></div>
+      </td>`;
+    });
+    
+    footRow.innerHTML = footHtml;
+
+    document.getElementById('grandPacksTotal').textContent = totalPacksAll.toLocaleString('uz-UZ');
+    document.getElementById('grandPiecesSubTotal').textContent = totalPiecesAll.toLocaleString('uz-UZ') + " dona";
+    
+    document.getElementById('grandPiecesTotal').textContent = totalPiecesAll > 0 ? totalPiecesAll.toLocaleString('uz-UZ') : '0';
+    document.getElementById('grandDLabel').textContent = `₅₂₂ D`;
+  }
+
+  function escapeHtml(str){
+    if(!str) return '';
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function shiftDay(delta){
+    const d = keyToDate(data.currentDay);
+    d.setDate(d.getDate() + delta);
+    data.currentDay = todayKey(d);
+    ensureDay(data.currentDay);
+    renderAll();
+    scheduleSave();
+  }
+
+  document.getElementById('prevDayBtn').addEventListener('click', ()=> shiftDay(-1));
+  document.getElementById('nextDayBtn').addEventListener('click', ()=> shiftDay(1));
+  document.getElementById('todayBtn').addEventListener('click', ()=>{
+    data.currentDay = todayKey();
+    ensureDay(data.currentDay);
+    renderAll();
+    scheduleSave();
+  });
+  document.getElementById('newDayBtn').addEventListener('click', function(){
+    shiftDay(1);
+    showToast('Yangi kunga o\'tildi');
+  });
+
+  datePicker.addEventListener('change', function(){
+    if(!this.value) return;
+    data.currentDay = this.value;
+    ensureDay(data.currentDay);
+    renderAll();
+    scheduleSave();
+  });
+
+  document.getElementById('addRowBtn').addEventListener('click', function(){
+    const day = ensureDay(data.currentDay);
+    day.rows.push({ name: '' });
+    renderBody();
+    renderGrandTotals();
+    scheduleSave();
+  });
+
+  function openModal(){
+    tempProducts = data.products.map(p=>({...p}));
+    renderProductList();
+    modalOverlay.classList.add('open');
+  }
+  function closeModal(){ modalOverlay.classList.remove('open'); }
+
+  function renderProductList(){
+    productList.innerHTML = tempProducts.map((p,i)=>`
+      <div class="product-row">
+        <input type="text" value="${escapeHtml(p.name)}" data-idx="${i}">
+        <button class="remove" data-idx="${i}">✕</button>
+      </div>
+    `).join('');
+
+    productList.querySelectorAll('input').forEach(inp=>{
+      inp.addEventListener('input', function(){
+        tempProducts[parseInt(this.dataset.idx)].name = this.value;
+      });
+    });
+    productList.querySelectorAll('.remove').forEach(btn=>{
+      btn.addEventListener('click', function(){
+        tempProducts.splice(parseInt(this.dataset.idx),1);
+        renderProductList();
+      });
+    });
+  }
+
+  document.getElementById('editProductsBtn').addEventListener('click', openModal);
+  document.getElementById('cancelProductsBtn').addEventListener('click', closeModal);
+  modalOverlay.addEventListener('click', function(e){ if(e.target === modalOverlay) closeModal(); });
+
+  document.getElementById('addProductBtn').addEventListener('click', function(){
+    tempProducts.push({ id: 'p' + Date.now() + Math.floor(Math.random()*1000), name: '' });
+    renderProductList();
+    const inputs = productList.querySelectorAll('input');
+    if(inputs.length) inputs[inputs.length-1].focus();
+  });
+
+  document.getElementById('saveProductsBtn').addEventListener('click', function(){
+    data.products = tempProducts.filter(p => p.name.trim() !== '');
+    closeModal();
+    renderAll();
+    scheduleSave();
+  });
+
+  function openArchive(){
+    renderArchiveList();
+    archiveOverlay.classList.add('open');
+  }
+  function closeArchive(){ archiveOverlay.classList.remove('open'); }
+
+  function renderArchiveList(){
+    const keys = Object.keys(data.days).sort().reverse();
+    if(keys.length === 0){
+      archiveList.innerHTML = `<div class="hint" style="text-align:center; padding:12px;">Arxiv bo'sh</div>`;
+      return;
+    }
+    archiveList.innerHTML = keys.map(k=>{
+      const rCount = data.days[k].rows.filter(r=>r.name && r.name.trim()!=='').length;
+      return `
+        <div class="history-row">
+          <div class="history-info" data-key="${k}">
+            <div class="history-date">${formatDayLabel(k)}</div>
+            <div class="history-sub">${rCount} ta to'ldirilgan mijoz bor</div>
+          </div>
+          <button class="delete-day-btn" data-key="${k}">🗑</button>
+        </div>
+      `;
+    }).join('');
+
+    archiveList.querySelectorAll('.history-info').forEach(item=>{
+      item.addEventListener('click', function(){
+        data.currentDay = this.dataset.key;
+        closeArchive();
+        renderAll();
+        scheduleSave();
+      });
+    });
+
+    archiveList.querySelectorAll('.delete-day-btn').forEach(btn=>{
+      btn.addEventListener('click', function(e){
+        e.stopPropagation();
+        const key = this.dataset.key;
+        if(confirm(`${formatDayLabel(key)} kunini o'chirmoqchimisiz?`)){
+          delete data.days[key];
+          if(data.currentDay === key){
+            data.currentDay = todayKey();
+            ensureDay(data.currentDay);
+          }
+          renderArchiveList();
+          renderAll();
+          scheduleSave();
+        }
+      });
+    });
+  }
+
+  document.getElementById('archiveBtn').addEventListener('click', openArchive);
+  document.getElementById('closeArchiveBtn').addEventListener('click', closeArchive);
+  archiveOverlay.addEventListener('click', function(e){ if(e.target === archiveOverlay) closeArchive(); });
+
+  document.getElementById('clearAllHistoryBtn').addEventListener('click', function(){
+    if(confirm('DIQQAT! Butun tizimdagi barcha arxivlar o\'chib ketadi. Rozimisiz?')){
+      localStorage.removeItem(STORAGE_KEY);
+      data.days = {};
+      data.currentDay = todayKey();
+      ensureDay(data.currentDay);
+      closeArchive();
+      renderAll();
+      showToast('Tizim tozalandi');
+    }
+  });
+
+  load();
+})();
+</script>
+
+</body>
+</html>
